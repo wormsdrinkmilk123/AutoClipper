@@ -1,0 +1,37 @@
+# Dependencies and generated output
+/node_modules/
+/dist/
+/out/
+/coverage/
+/src-tauri/target/
+/src-tauri/gen/
+*.log
+
+# Local machine settings and credentials
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+secrets/
+Thumbs.db
+.DS_Store
+
+# Local binaries and footage
+*.exe
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.m4v
+*.flv
+*.wmv
+*.mpeg
+*.mpg
+*.mts
+*.m2ts
+*.ogv

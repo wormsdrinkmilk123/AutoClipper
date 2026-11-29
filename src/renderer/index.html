@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AutoClipper</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="bridge.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-cut" viewBox="0 0 24 24"><path d="m8.6 8.7 11 10.5M14.8 9.2l4.8-4.7M8.6 15.3l3.4-3.2"/><circle cx="6" cy="6" r="3.4"/><circle cx="6" cy="18" r="3.4"/></symbol>
+      <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 17V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2M3 17l3-7h16l-3 8a2 2 0 0 1-2 1H5a2 2 0 0 1-2-2Z"/></symbol>
+      <symbol id="icon-export" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+      <symbol id="icon-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16m10-16v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/></symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7V5Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+      <symbol id="icon-start" viewBox="0 0 24 24"><path d="M5 5v14m14-13-10 6 10 6V6Z"/></symbol>
+      <symbol id="icon-end" viewBox="0 0 24 24"><path d="M19 5v14M5 6l10 6-10 6V6Z"/></symbol>
+      <symbol id="icon-speaker" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m2.8-8.8a8 8 0 0 1 0 11.6"/></symbol>
+      <symbol id="icon-muted" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 5 4 4m0-4-4 4"/></symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h8m4 0h4M4 18h4m4 0h8"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Zm6 12v6m-3-3h6M5 3v4M3 5h4"/></symbol>
+      <symbol id="icon-timeline" viewBox="0 0 24 24"><path d="M3 12h18M5 8v8m5-8v8m4-8v8m5-8v8"/></symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="icon-link" viewBox="0 0 24 24"><path d="m9 15 6-6m-5 8-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m-2 8a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-1 1"/></symbol>
+      <symbol id="icon-subtitles" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6.5 11h5m3 0h3M6.5 15h3m3 0h5"/></symbol>
+    </svg>
+
+    <header class="app-header">
+      <a class="identity" href="#main" aria-label="AutoClipper workspace">
+        <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#icon-cut"/></svg></span>
+        <span>Auto<span class="brand-light">Clipper</span></span>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="button button-secondary" id="open-projects">Projects</button>
+        <button type="button" class="button button-secondary" id="open-link"><svg class="icon" aria-hidden="true"><use href="#icon-link"/></svg> Import link</button>
+        <button type="button" class="button button-secondary" id="open-video"><svg class="icon" aria-hidden="true"><use href="#icon-folder"/></svg> Open video</button>
+        <button type="button" class="button button-primary" id="export-clip" disabled><svg class="icon" aria-hidden="true"><use href="#icon-export"/></svg> Export clip</button>
+      </div>
+    </header>
+
+    <main class="workspace" id="main" tabindex="-1">
+      <div class="workspace-heading">
+        <div>
+          <h1 id="project-title">Clip editor</h1>
+          <p class="project-status" id="project-status" role="status" hidden></p>
+        </div>
+        <button type="button" class="button button-secondary" id="save-project" disabled>Save project</button>
+      </div>
+
+      <div class="editor-grid">
+        <section class="panel viewer" aria-labelledby="preview-heading">
+          <header class="panel-head">
+            <h2 id="preview-heading"><svg class="icon" aria-hidden="true"><use href="#icon-film"/></svg> Preview</h2>
+            <span class="meta" id="source-meta">NO VIDEO</span>
+          </header>
+          <div class="preview-surface" id="drop-zone">
+            <div class="empty-preview" id="empty-preview">
+              <div class="frame-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><svg class="icon"><use href="#icon-cut"/></svg></div>
+              <h3>Drop a video here</h3>
+              <p>For playback, choose an H.264 MP4 or WebM.</p>
+              <button type="button" class="button button-secondary" id="browse-video"><svg class="icon" aria-hidden="true"><use href="#icon-folder"/></svg> Browse files</button>
+            </div>
+            <div class="video-frame" id="video-frame" hidden>
+              <video id="video-preview" playsinline preload="metadata" aria-label="Source video preview"></video>
+              <p class="subtitle-preview" id="subtitle-preview" aria-hidden="true" hidden></p>
+            </div>
+            <div class="preview-error" id="preview-error" hidden>Preview is unavailable for this format. You can still trim and export the video.</div>
+            <div class="drop-overlay" id="drop-overlay" aria-hidden="true" hidden><svg class="icon"><use href="#icon-film"/></svg> Drop to open video</div>
+          </div>
+          <div class="transport">
+            <span class="transport-time" id="playback-time">00:00.000</span>
+            <div class="playback-controls">
+              <button type="button" class="icon-button" id="jump-start" aria-label="Go to in point" title="Go to in point" disabled><svg class="icon" aria-hidden="true"><use href="#icon-start"/></svg></button>
+              <button type="button" class="icon-button play-button" id="play-pause" aria-label="Play clip" title="Play or pause (Space)" disabled><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></button>
+              <button type="button" class="icon-button" id="jump-end" aria-label="Go to out point" title="Go to out point" disabled><svg class="icon" aria-hidden="true"><use href="#icon-end"/></svg></button>
+            </div>
+            <button type="button" class="icon-button mute-button" id="mute-video" aria-label="Mute preview" title="Mute preview" disabled><svg class="icon" aria-hidden="true"><use href="#icon-speaker"/></svg></button>
+          </div>
+        </section>
+
+        <aside class="panel inspector" aria-labelledby="settings-heading">
+          <header class="panel-head">
+            <h2 id="settings-heading"><svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg> Clip settings</h2>
+          </header>
+          <section class="inspector-section" aria-labelledby="trim-heading">
+            <h3 id="trim-heading">Trim</h3>
+            <div class="trim-fields">
+              <label for="in-time">In point<input id="in-time" type="text" value="00:00.000" spellcheck="false" maxlength="24" disabled></label>
+              <label for="out-time">Out point<input id="out-time" type="text" value="00:00.000" spellcheck="false" maxlength="24" disabled></label>
+            </div>
+            <div class="duration-row"><span>Clip length</span><output id="clip-length" for="in-time out-time">00:00.000</output></div>
+          </section>
+          <fieldset class="inspector-section ratio-section" id="ratio-field" disabled>
+            <legend>Aspect ratio</legend>
+            <div class="ratio-options">
+              <label class="ratio-option"><input type="radio" name="aspect" value="original" checked><span class="ratio-icon ratio-wide"></span><span>Original</span></label>
+              <label class="ratio-option"><input type="radio" name="aspect" value="vertical" aria-label="Vertical crop, 9 by 16"><span class="ratio-icon ratio-tall"></span><span>9:16</span></label>
+              <label class="ratio-option"><input type="radio" name="aspect" value="square" aria-label="Square crop, 1 by 1"><span class="ratio-icon ratio-square"></span><span>1:1</span></label>
+            </div>
+          </fieldset>
+          <section class="inspector-section suggestion-section" aria-labelledby="suggestions-heading">
+            <h3 id="suggestions-heading">Clip suggestions</h3>
+            <p id="suggestion-note" aria-live="polite">Find moments with louder audio.</p>
+            <button type="button" class="button button-suggest" id="suggest-clips" disabled><svg class="icon" aria-hidden="true"><use href="#icon-spark"/></svg><span>Find moments</span></button>
+            <progress id="suggestion-progress" max="1" aria-label="Finding moments" hidden></progress>
+            <ul class="suggestions" id="suggestions" aria-label="Suggested clips" hidden></ul>
+          </section>
+        </aside>
+
+        <section class="panel timeline" aria-labelledby="timeline-heading">
+          <header class="panel-head">
+            <h2 id="timeline-heading"><svg class="icon" aria-hidden="true"><use href="#icon-timeline"/></svg> Timeline</h2>
+            <div class="keys" aria-label="Keyboard shortcuts"><kbd>I</kbd><span>Set in</span><kbd>O</kbd><span>Set out</span></div>
+          </header>
+          <div class="timeline-body">
+            <div class="track-label"><svg class="icon" aria-hidden="true"><use href="#icon-film"/></svg><span>Video</span></div>
+            <div class="tracks" id="tracks" data-loaded="false">
+              <div class="tick-labels" id="tick-labels" aria-hidden="true"><span>00:00</span><span>00:00</span><span>00:00</span><span>00:00</span><span>00:00</span></div>
+              <div class="range-track" id="range-track">
+                <div class="selection" id="selection" aria-hidden="true"></div>
+                <div class="playhead" id="playhead" aria-hidden="true"></div>
+                <button type="button" class="trim-handle trim-in" id="trim-in" role="slider" aria-label="In point" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" disabled><span></span></button>
+                <button type="button" class="trim-handle trim-out" id="trim-out" role="slider" aria-label="Out point" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" disabled><span></span></button>
+                <span class="empty-track-label" id="empty-track-label">No video loaded</span>
+              </div>
+              <input type="range" class="scrubber" id="scrubber" aria-label="Timeline playhead" min="0" max="0" step="any" value="0" disabled>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <details class="panel subtitle-panel" id="subtitle-panel">
+        <summary class="panel-head subtitle-head">
+          <span><svg class="icon" aria-hidden="true"><use href="#icon-subtitles"/></svg> Subtitles</span>
+          <span class="meta" id="subtitle-count">No subtitles</span>
+        </summary>
+        <div class="subtitle-workspace">
+          <p class="field-hint" id="subtitle-source-hint">Open a video to add subtitles.</p>
+          <fieldset class="subtitle-controls" id="subtitle-controls" disabled>
+            <legend class="sr-only">Subtitle editor</legend>
+            <div class="subtitle-toolbar">
+              <button type="button" class="button button-secondary" id="add-subtitle">Add subtitle</button>
+              <button type="button" class="button button-secondary" id="import-subtitles">Import SRT or VTT</button>
+              <button type="button" class="button button-secondary" id="open-transcript">Time a transcript</button>
+              <button type="button" class="button button-secondary" id="export-subtitles">Export clip SRT</button>
+              <label class="check-field subtitle-burn"><input type="checkbox" id="burn-subtitles"> Burn into MP4</label>
+            </div>
+            <div class="cue-editor" id="cue-editor" hidden>
+              <div class="cue-timing">
+                <label for="cue-start">Start<input type="text" id="cue-start" maxlength="24" placeholder="00:00.000" spellcheck="false"></label>
+                <label for="cue-end">End<input type="text" id="cue-end" maxlength="24" placeholder="00:00.000" spellcheck="false"></label>
+              </div>
+              <label for="cue-text">Subtitle text<textarea id="cue-text" rows="2" maxlength="1000"></textarea></label>
+              <p class="field-error" id="cue-error" role="alert" hidden></p>
+              <div class="toolbar cue-actions">
+                <button type="button" class="button button-primary" id="save-cue">Save subtitle</button>
+                <button type="button" class="button button-secondary" id="cancel-cue">Cancel</button>
+              </div>
+            </div>
+            <ul class="cue-list" id="cue-list" aria-label="Subtitle cues" hidden></ul>
+            <button type="button" class="button button-secondary" id="show-more-cues" hidden>Show more subtitles</button>
+          </fieldset>
+        </div>
+      </details>
+
+      <footer class="workspace-footer">
+        <span><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg> Local editing</span>
+        <div class="footer-links">
+          <button type="button" class="text-button" data-policy="privacy">Privacy policy</button>
+          <button type="button" class="text-button" data-policy="terms">Terms of use</button>
+        </div>
+      </footer>
+    </main>
+
+    <dialog class="editor-dialog" id="link-dialog" aria-labelledby="link-title">
+      <form id="link-form">
+        <header class="dialog-head"><h2 id="link-title">Import from a link</h2><button type="button" class="icon-button" id="close-link" aria-label="Close link import"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></header>
+        <div class="dialog-body">
+          <p class="field-hint">Paste a public video or stream link. Availability depends on the source platform.</p>
+          <label for="source-link">Video or stream URL<input type="url" id="source-link" placeholder="https://…" maxlength="4096" required autofocus></label>
+          <div class="link-settings">
+            <label for="link-mode">Source type<select id="link-mode"><option value="video">Video or replay</option><option value="live">Live stream</option></select></label>
+            <label for="link-duration" id="link-duration-field" hidden>Recording length<select id="link-duration"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></label>
+          </div>
+          <label class="check-field"><input type="checkbox" id="link-permission" required> The source permits this recording or download, and I have permission to use it.</label>
+          <div class="link-progress" id="link-progress-area" hidden>
+            <p id="link-progress-text" role="status">Connecting…</p>
+            <progress id="link-progress" max="1" aria-label="Link import progress"></progress>
+          </div>
+          <p class="field-error" id="link-error" role="alert" hidden></p>
+        </div>
+        <footer class="dialog-actions"><button type="button" class="button button-secondary" id="cancel-link" hidden>Cancel import</button><button type="submit" class="button button-primary" id="submit-link">Import</button></footer>
+      </form>
+    </dialog>
+
+    <dialog class="editor-dialog" id="projects-dialog" aria-labelledby="projects-title">
+      <header class="dialog-head"><h2 id="projects-title">Projects</h2><button type="button" class="icon-button" id="close-projects" aria-label="Close projects"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></header>
+      <div class="dialog-body">
+        <p class="field-hint" id="projects-empty" role="status">Loading projects…</p>
+        <ul class="project-list" id="project-list" aria-label="Saved projects"></ul>
+      </div>
+      <footer class="dialog-actions"><button type="button" class="button button-primary" id="new-project">New project</button></footer>
+    </dialog>
+
+    <dialog class="editor-dialog" id="project-name-dialog" aria-labelledby="project-name-title">
+      <form method="dialog" id="project-name-form">
+        <header class="dialog-head"><h2 id="project-name-title">Name your project</h2></header>
+        <div class="dialog-body">
+          <label for="project-name">Project name<input type="text" id="project-name" maxlength="80" autofocus required></label>
+          <p class="field-error" id="project-name-error" role="alert" hidden></p>
+        </div>
+        <footer class="dialog-actions"><button type="button" class="button button-secondary" id="cancel-project-name">Cancel</button><button type="submit" class="button button-primary" id="submit-project-name">Create project</button></footer>
+      </form>
+    </dialog>
+
+    <dialog class="editor-dialog" id="discard-dialog" aria-labelledby="discard-title" aria-describedby="discard-description">
+      <form method="dialog">
+        <header class="dialog-head"><h2 id="discard-title">Unsaved changes</h2></header>
+        <div class="dialog-body"><p id="discard-description" class="field-hint"></p></div>
+        <footer class="dialog-actions">
+          <button class="button button-secondary" value="keep" autofocus>Keep editing</button>
+          <button class="button button-secondary" value="discard">Discard changes</button>
+          <button class="button button-primary" value="save">Save and continue</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="editor-dialog" id="transcript-dialog" aria-labelledby="transcript-title">
+      <form id="transcript-form">
+        <header class="dialog-head"><h2 id="transcript-title">Time a transcript</h2><button type="button" class="icon-button" id="close-transcript" aria-label="Close transcript timing"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></header>
+        <div class="dialog-body">
+          <p class="field-hint">Paste the spoken text for the selected clip. AutoClipper estimates timings using pauses and text length. Review the timings after adding them.</p>
+          <label for="transcript-text">Transcript<textarea id="transcript-text" rows="7" maxlength="20000" required autofocus></textarea></label>
+          <progress id="transcript-progress" max="1" aria-label="Estimating subtitle timings" hidden></progress>
+          <p class="field-error" id="transcript-error" role="alert" hidden></p>
+        </div>
+        <footer class="dialog-actions"><button type="submit" class="button button-primary" id="submit-transcript">Estimate timings</button></footer>
+      </form>
+    </dialog>
+
+    <dialog class="editor-dialog policy-dialog" id="policy-dialog" aria-labelledby="policy-title">
+      <header class="dialog-head"><h2 id="policy-title">Policy</h2><button type="button" class="icon-button" id="close-policy" aria-label="Close policy"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></header>
+      <div class="dialog-body policy-body" id="policy-body" tabindex="0"></div>
+    </dialog>
+
+    <div class="notification-area">
+      <div class="export-panel" id="export-panel" hidden>
+        <div class="export-row"><div><h2>Exporting clip</h2><span id="export-percentage" aria-hidden="true"></span></div><button type="button" class="button button-secondary" id="cancel-export">Cancel</button></div>
+        <progress id="export-progress" max="1" aria-label="Export progress"></progress>
+      </div>
+      <div class="notification" id="notification" hidden>
+        <svg class="icon" aria-hidden="true"><use id="notification-icon" href="#icon-check"/></svg>
+        <p id="notification-message" role="status" aria-live="polite"></p>
+        <button type="button" class="icon-button" id="dismiss-notification" aria-label="Dismiss message"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+      </div>
+    </div>
+  </body>
+</html>

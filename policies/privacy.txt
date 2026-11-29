@@ -1,0 +1,15 @@
+AutoClipper collects no account information, analytics or app telemetry. Local editing, audio-peak suggestions and subtitle timing run on your device. AutoClipper has no cloud storage or AI service integration and asks for no API keys or browser cookies.
+
+## Files and projects
+
+Local media stays in its original location. Saved projects store source file references, project names, save times, trim points, aspect ratios and subtitle text in the app’s local data folder. Media imported from a link is copied into that same local data folder. Exports go to the folder you choose. These files remain until you remove them. On Windows the app’s project and imported-media folders are under %LOCALAPPDATA%\org.autoclipper.desktop. Removing files there can leave a saved project without its source. Your operating system and any backup service you configure may also have access to local files.
+
+## Link imports
+
+When you choose to import a link, FFmpeg or yt-dlp sends requests directly from your device to the media provider and any servers it uses to deliver the media. Those services may receive the requested URL, your IP address and standard connection information. Their own privacy policies apply. Saved projects retain the local media reference, video title and provider label. For direct media links, the display title may use the filename from the link. The full pasted URL and its query are not saved in the project.
+
+## Questions and updates
+
+Use the support channel provided with the distribution you installed. This policy covers the desktop app. Windows setup may download Microsoft Edge WebView2 if it is missing. Microsoft's services, download sites, support services and third-party media providers have their own privacy policies.
+
+Last updated 29 November 2026.

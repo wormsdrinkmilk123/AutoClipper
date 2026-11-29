@@ -1,0 +1,15 @@
+AutoClipper is free, open-source software for editing videos on your device. The MIT License governs your rights to use, copy, modify and distribute its source and binaries. Third-party tools have their own licenses.
+
+## Media and permissions
+
+Import, record, edit and share content only when you have the necessary rights and the service or source allows the action. A public link alone does not give permission to download, record or redistribute a video. Follow applicable copyright, recording, privacy and platform rules. Obtain consent when required. AutoClipper is intended for accessible media and does not provide login or DRM bypass.
+
+## Your files
+
+You keep the rights you already hold in your media, project files, and exports. AutoClipper receives no ownership or license to your content. You control where you export and what you share. Check subtitle wording, timings and exports before publishing.
+
+## Availability and rights
+
+Link availability depends on the provider, its rules and the tools installed on your device. The MIT License describes the software’s warranty and liability terms. Nothing in these terms limits rights or remedies that applicable law does not allow to be waived.
+
+Last updated 29 November 2026.
